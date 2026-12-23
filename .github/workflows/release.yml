@@ -35,6 +35,5 @@ jobs:
           for f in *.js; do node --check "$f"; done
           ZIP="ig-downloader-$VERSION.zip"
           git archive --format=zip --prefix=ig-downloader/ -o "$ZIP" HEAD
-          sed -n '/^## نصب/,/^## حریم/{/^## حریم/!p}' README.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "$TAG" --notes-file .github/release-notes.md
           echo "Published $TAG" >> "$GITHUB_STEP_SUMMARY"
