@@ -1,0 +1,40 @@
+# با هر push روی main، اگر نسخهٔ داخل manifest.json هنوز ریلیز نشده باشد، زیپ ساخته و منتشر می‌شود.
+# ریلیزی که از قبل هست هرگز عوض نمی‌شود.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(jq -er .version manifest.json)
+          TAG="v$VERSION"
+          # خطای شبکه نباید با «ریلیز وجود ندارد» اشتباه شود
+          TAGS=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          if grep -qxF "$TAG" <<< "$TAGS"; then
+            echo "$TAG is already released." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for f in *.js; do node --check "$f"; done
+          ZIP="ig-downloader-$VERSION.zip"
+          git archive --format=zip --prefix=ig-downloader/ -o "$ZIP" HEAD
+          sed -n '/^## نصب/,/^## حریم/{/^## حریم/!p}' README.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Published $TAG" >> "$GITHUB_STEP_SUMMARY"

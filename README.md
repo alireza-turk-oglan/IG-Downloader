@@ -3,22 +3,12 @@
 دانلودر پست، ریلز و استوری اینستاگرام برای Chrome، Edge و Brave (نسخهٔ 116 به بعد).
 
 ## نصب
-1. فایل `ig-downloader-1.0.0.zip` را از [صفحهٔ ریلیز](https://github.com/alireza-turk-oglan/IG-Downloader/releases/latest) بگیرید، در پوشه‌ای ثابت باز کنید و آن پوشه را پاک نکنید.
+1. فایل زیپ `ig-downloader` را از [صفحهٔ ریلیز](https://github.com/alireza-turk-oglan/IG-Downloader/releases/latest) بگیرید، در پوشه‌ای ثابت باز کنید و آن پوشه را پاک نکنید.
 2. در مرورگر `chrome://extensions` را باز و Developer mode را روشن کنید.
 3. Load unpacked را بزنید و پوشهٔ `ig-downloader` را انتخاب کنید.
 4. صفحهٔ اینستاگرام را تازه کنید.
 
 اگر برای هر فایل پنجرهٔ ذخیره باز شد، در `chrome://settings/downloads` گزینهٔ پرسیدن محل ذخیره را خاموش کنید.
-
-## فایل‌ها
-- `api.js`: درخواست‌ها به اینستاگرام و خواندن منشن‌ها. اگر اینستاگرام چیزی را عوض کند، اول این فایل را ببینید.
-- `observer.js`: خواندن وضعیت فالو، پیج، پست و استوری از داده‌ای که خود صفحه بارگذاری می‌کند
-- `content.js`: دکمه‌ها، نوار شناور و پنجره‌ها
-- `info.js`: مرتب کردن اطلاعات پست، استوری و پیج برای پنجرهٔ اطلاعات
-- `ui.js` و `page.css`: ظاهر
-- `background.js`: ذخیرهٔ فایل
-- `offscreen.html` و `offscreen.js`: تبدیل صدا به MP3 روی همین کامپیوتر، با `vendor/lamejs.js` (مجوز LGPL-3.0)
-- `common.js`: متن‌ها و تنظیمات پیش‌فرض
 
 ## حریم خصوصی
 - درخواست‌ها فقط به `www.instagram.com` و سرورهای فایل خود اینستاگرام (`cdninstagram.com`، `fbcdn.net` و برای ویس `fbsbx.com`) می‌روند.
