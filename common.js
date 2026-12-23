@@ -1,0 +1,61 @@
+// تنظیمات پیش‌فرض و متن‌ها؛ بین صفحهٔ اینستاگرام و پنجرهٔ تنظیمات مشترک است.
+var SD = globalThis.SD || (globalThis.SD = {});
+
+SD.DEFAULTS = {
+  lang: 'fa',          // fa | en
+  folder: 'Instagram', // پوشه‌ای داخل Downloads
+  askCarousel: true,   // برای پست چندتایی اول فهرست نشان داده شود
+  buttons: true,       // دکمهٔ روی پست‌ها و تصاویر شبکه‌ای
+  follow: true,        // وضعیت فالو بک در پروفایل
+  mentions: true,      // منشن‌های استوری
+  info: true,          // آیکن اطلاعات پست، استوری و پیج
+  direct: true         // دانلود ویس و عکس در دایرکت
+};
+
+SD.TEXT = {
+  fa: {
+    download: 'دانلود', downloadReel: 'دانلود ریل', downloadPost: 'دانلود پست', downloadStory: 'دانلود این استوری',
+    avatar: 'مشاهدهٔ عکس پروفایل', avatarSmall: 'اینستاگرام نسخهٔ بزرگ‌تری از این عکس نداد. اگر برای همه همین‌طور است، از این پنجره اسکرین‌شات بفرستید.', avatarOf: name => `عکس پروفایل ${name}`, choose: 'انتخاب از فهرست', one: 'دانلود همین', current: n => `روی صفحه (${n})`, all: 'دانلود همه', allStories: 'دانلود همهٔ استوری‌ها',
+    close: 'بستن', working: 'در حال دریافت…', saved: n => `${n} فایل ذخیره شد`,
+    failed: (ok, bad) => `${ok} فایل ذخیره شد، ${bad} فایل ناموفق بود`,
+    mutual: 'فالوی دوطرفه', theyOnly: 'شما را فالو کرده، شما فالو نکرده‌اید', youOnly: 'فالو بک نداده است', none: 'هیچ‌کدام همدیگر را فالو نکرده‌اید', followUnknown: 'وضعیت فالو نامشخص', storyError: 'اطلاعات استوری نیامد (دلیل)', retry: 'تلاش دوباره', why: 'برای دیدن دلیل کلیک کنید', report: 'هیچ راهی جواب نداد. اگر تکرار شد، از همین پنجره اسکرین‌شات بفرستید.', checking: 'بررسی فالو…',
+    mentions: n => `منشن‌ها: ${n}`, noMentions: 'بدون منشن', mentionTitle: 'منشن‌های این استوری', mentionAllTitle: 'منشن‌های همهٔ استوری‌ها', mentionsAll: n => `منشن‌های همهٔ استوری‌ها: ${n}`, showAll: 'منشن‌های بقیهٔ استوری‌ها', allMentions: 'کنار هر تصویر، کسانی آمده‌اند که در همان استوری منشن شده‌اند.', hidden: 'مخفی یا بسیار ریز', caption: 'در کپشن',
+    thisStory: 'همین استوری', storyOf: (n, all) => `استوری ${n} از ${all}`, unknownStory: 'معلوم نشد کدام استوری روی صفحه است. کنار هر تصویر، کسانی آمده‌اند که در همان استوری منشن شده‌اند.',
+    e_login: 'اول وارد حساب اینستاگرام شوید.', e_limit: 'اینستاگرام موقتاً درخواست‌ها را محدود کرده است. مدتی بعد دوباره امتحان کنید.',
+    e_missing: 'محتوا پیدا نشد یا به آن دسترسی ندارید.', e_check: 'اینستاگرام تأیید حساب می‌خواهد. صفحه را تازه کنید و پیامش را ببینید.',
+    e_net: 'ارتباط با اینستاگرام برقرار نشد.', e_page: 'صفحه این اطلاعات را نفرستاده است. با زدن «دوباره»، یک بار از اینستاگرام پرسیده می‌شود.', askMentions: 'منشن‌ها در دادهٔ صفحه نیست. برای پرسیدن از اینستاگرام کلیک کنید', e_reload: 'اکستنشن به‌روز شده است. صفحه را تازه کنید.',
+    s_lang: 'زبان', s_folder: 'پوشه داخل Downloads',
+    s_ask: 'انتخاب عکس‌ها در پست چندتایی', s_buttons: 'دکمهٔ دانلود روی پست‌ها',
+    s_follow: 'نمایش وضعیت فالو بک', s_mentions: 'نمایش منشن‌های استوری', s_info: 'آیکن اطلاعات', s_direct: 'دانلود ویس و عکس در دایرکت',
+    dmVoice: 'دانلود ویس', dmPhoto: 'دانلود عکس', dmVideo: 'دانلود ویدیو', dmMany: 'دانلود فایل‌های این پیام', dmBroken: 'دانلود در دایرکت آماده نشد (دلیل)', cover: 'دانلود کاور', sound: 'دانلود صدا (MP3)', notMp3: 'به MP3 تبدیل نشد؛ فایل اصلی ذخیره شد.',
+    info: 'اطلاعات', infoPost: 'اطلاعات پست', infoReel: 'اطلاعات ریل', infoStory: 'اطلاعات استوری', infoPage: 'اطلاعات پیج', copy: 'کپی', copyAll: 'کپی همه', copyRaw: 'کپی دادهٔ خام (JSON)', copied: 'کپی شد', copyFailed: 'کپی نشد. متن را انتخاب کنید و Ctrl+C بزنید.', partial: 'اینستاگرام جزئیات کامل را نداد؛ این‌ها از دادهٔ خود صفحه است.', s_saved: 'ذخیره شد'
+  },
+  en: {
+    download: 'Download', downloadReel: 'Download reel', downloadPost: 'Download post', downloadStory: 'Download this story',
+    avatar: 'View profile picture', avatarSmall: "Instagram didn't give a larger version of this picture. If this happens for everyone, send a screenshot of this window.", avatarOf: name => `Profile picture of ${name}`, choose: 'Choose from list', one: 'Download this one', current: n => `On screen (${n})`, all: 'Download all', allStories: 'Download all stories',
+    close: 'Close', working: 'Loading…', saved: n => `Saved ${n} file${n === 1 ? '' : 's'}`,
+    failed: (ok, bad) => `Saved ${ok}, failed ${bad}`,
+    mutual: 'You follow each other', theyOnly: "Follows you, you don't follow back", youOnly: "Doesn't follow you back", none: 'Neither follows the other', followUnknown: 'Follow status unknown', storyError: "Couldn't load story data (why?)", retry: 'Try again', why: 'Click to see why', report: 'None of the methods worked. If this keeps happening, send a screenshot of this window.', checking: 'Checking follow…',
+    mentions: n => `Mentions: ${n}`, noMentions: 'No mentions', mentionTitle: 'Mentions in this story', mentionAllTitle: 'Mentions in all stories', mentionsAll: n => `Mentions in all stories: ${n}`, showAll: 'Mentions in the other stories', allMentions: 'Next to each picture are the people mentioned in that story.', hidden: 'Hidden or tiny', caption: 'In caption',
+    thisStory: 'This story', storyOf: (n, all) => `Story ${n} of ${all}`, unknownStory: "Couldn't tell which story is showing. Next to each picture are the people mentioned in that story.",
+    e_login: 'Log in to Instagram first.', e_limit: 'Instagram is limiting requests for now. Try again later.',
+    e_missing: "Not found, or you don't have access.", e_check: 'Instagram wants you to verify your account. Refresh the page to see its message.',
+    e_net: "Couldn't reach Instagram.", e_page: "The page didn't include this. Try again asks Instagram once.", askMentions: "Mentions aren't in the page's data. Click to ask Instagram", e_reload: 'The extension was updated. Refresh this page.',
+    s_lang: 'Language', s_folder: 'Folder inside Downloads',
+    s_ask: 'Choose photos in multi-item posts', s_buttons: 'Download buttons on posts',
+    s_follow: 'Show follow-back status', s_mentions: 'Show story mentions', s_info: 'Info icon', s_direct: 'Downloads in Direct',
+    dmVoice: 'Download voice message', dmPhoto: 'Download photo', dmVideo: 'Download video', dmMany: 'Download files in this message', dmBroken: "Downloads in Direct aren't ready (why?)", cover: 'Download cover', sound: 'Download audio (MP3)', notMp3: "Couldn't convert to MP3; the original file was saved.",
+    info: 'Info', infoPost: 'Post info', infoReel: 'Reel info', infoStory: 'Story info', infoPage: 'Page info', copy: 'Copy', copyAll: 'Copy all', copyRaw: 'Copy raw data (JSON)', copied: 'Copied', copyFailed: "Couldn't copy. Select the text and press Ctrl+C.", partial: "Instagram didn't return full details; these come from the page's own data.", s_saved: 'Saved'
+  }
+};
+
+SD.cfg = { ...SD.DEFAULTS };
+SD.t = (key, ...args) => {
+  const v = (SD.TEXT[SD.cfg.lang] || SD.TEXT.fa)[key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+SD.loadCfg = async () => {
+  const { cfg } = await chrome.storage.local.get('cfg');
+  SD.cfg = { ...SD.DEFAULTS, ...(cfg || {}) };
+  return SD.cfg;
+};

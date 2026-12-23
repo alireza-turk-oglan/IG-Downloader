@@ -1,0 +1,28 @@
+.sdg-anchor { position: relative !important; }
+.sdg-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 5; width: 36px; height: 36px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 10px; cursor: pointer;
+  background: #f2b632; color: #1d1703; transition: opacity .12s;
+}
+.sdg-btn svg { width: 20px; height: 20px; pointer-events: none; }
+.sdg-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* گوشهٔ پست؛ فقط وقتی ردیف دکمه‌های اینستاگرام پیدا نشود */
+.sdg-btn.sdg-post { top: 10px; right: 48px; width: 32px; height: 32px; }
+
+/* کنار نشان ذخیره، و بالای لایک در ریلز: هم‌شکل آیکن‌های خود اینستاگرام */
+.sdg-btn.sdg-row, .sdg-btn.sdg-col { background: none; color: inherit; width: 40px; height: 40px; }
+.sdg-btn.sdg-row svg, .sdg-btn.sdg-col svg { width: 24px; height: 24px; }
+.sdg-btn.sdg-row:hover, .sdg-btn.sdg-col:hover { opacity: .55; }
+
+.sdg-btn.sdg-post.sdg-info { right: 86px; }
+
+/* دایرکت: کنار آیکن‌های واکنش، پاسخ و سه‌نقطه، و مثل آن‌ها فقط وقتی موس روی پیام است */
+.sdg-btn.sdg-dm { width: 32px; height: 32px; right: auto; background: none; color: inherit; opacity: 0; pointer-events: none; transition: none; }
+.sdg-btn.sdg-dm svg { width: 20px; height: 20px; }
+.sdg-line:hover > .sdg-dm.sdg-placed, .sdg-btn.sdg-dm.sdg-busy { opacity: 1; pointer-events: auto; }
+.sdg-line:hover > .sdg-dm.sdg-placed:hover { opacity: .55; }
+
+.sdg-btn.sdg-busy { cursor: progress; animation: sdg-pulse 1s infinite alternate; }
+@keyframes sdg-pulse { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sdg-btn { transition: none; animation: none !important; } }
