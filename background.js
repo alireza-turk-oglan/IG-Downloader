@@ -58,7 +58,7 @@ async function download(msg) {
 }
 
 // ───── تایم‌زون و مکان از روی IP ─────
-// فقط وقتی کاربر حالت «از روی IP» را انتخاب کرده باشد، و حداکثر هر 5 دقیقه یک بار مگر خودش بخواهد. خود IP ذخیره نمی‌شود.
+// فقط وقتی کاربر حالت «از روی IP» را انتخاب کرده باشد، و حداکثر هر 5 دقیقه یک بار مگر خودش در تنظیمات بخواهد. خود IP ذخیره نمی‌شود.
 // مکان IP حدسی است و سرویس‌ها گاهی با هم اختلاف دارند؛ از چندتا پرسیده می‌شود و کاربر می‌تواند یکی را انتخاب کند.
 const country = code => { try { return new Intl.DisplayNames('en', { type: 'region' }).of(code); } catch { return code; } };
 const SERVICES = {
@@ -83,17 +83,22 @@ function common(list) {
   return list.reduce((best, a) => !best || votes(a.zone) > votes(best.zone) ? a : best, null);
 }
 let looking = null;
-async function lookup(force) {
+// برای پنجرهٔ تنظیمات: از همه می‌پرسد و چیزی ذخیره نمی‌کند؛ ذخیره با دکمهٔ خود کاربر است.
+async function preview(source) {
+  const answers = await Promise.all(Object.keys(SERVICES).map(ask)), good = answers.filter(a => a.zone);
+  return { answers, best: (good.find(a => a.source === source) || common(good))?.source || '' };
+}
+async function lookup() {
   const cfg = await SD.loadCfg();
   if (cfg.place !== 'ip') return {};
   const { ipPlace } = await chrome.storage.local.get('ipPlace');
-  if (!force && ipPlace && Math.abs(Date.now() - ipPlace.at) < 5 * 60e3) return { place: ipPlace };
+  if (ipPlace && Math.abs(Date.now() - ipPlace.at) < 5 * 60e3) return { place: ipPlace };
   if (looking) return looking;
   return looking = (async () => {
     const chosen = SERVICES[cfg.placeSource] ? cfg.placeSource : '';
     let answers = [];
     // اگر کاربر سرویسی را انتخاب کرده باشد، بررسی‌های خودکار فقط از همان می‌پرسند.
-    if (chosen && !force) answers = [await ask(chosen)];
+    if (chosen) answers = [await ask(chosen)];
     if (!answers.some(a => a.zone)) answers = await Promise.all(Object.keys(SERVICES).map(ask));
     const good = answers.filter(a => a.zone);
     if (!good.length) return { answers, error: 'no answer' };
@@ -107,7 +112,7 @@ async function lookup(force) {
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type !== 'place' || sender.id !== chrome.runtime.id) return;
-  lookup(msg.force === true).then(reply, e => reply({ error: String(e?.message || e) }));
+  (msg.preview ? preview(msg.source) : lookup()).then(reply, e => reply({ error: String(e?.message || e) }));
   return true;
 });
 

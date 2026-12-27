@@ -12,6 +12,7 @@ SD.DEFAULTS = {
   direct: true,        // دانلود ویس و عکس در دایرکت
   place: 'off',        // تایم‌زون و مکانی که اینستاگرام می‌بیند: off | ip | manual
   placeSource: '',     // سرویسی که کاربر در حالت ip انتخاب کرده؛ خالی یعنی جواب بیشتر سرویس‌ها
+  placeCountry: '',    // حالت دستی، کد کشور مثل DE؛ فقط برای نمایش فهرست
   placeZone: '',       // حالت دستی، مثل Europe/Berlin
   placeSpot: ''        // حالت دستی، مثل 52.52, 13.405
 };
@@ -32,7 +33,7 @@ SD.TEXT = {
     s_ask: 'انتخاب عکس‌ها در پست چندتایی', s_buttons: 'دکمهٔ دانلود روی پست‌ها',
     s_follow: 'نمایش وضعیت فالو بک', s_mentions: 'نمایش منشن‌های استوری', s_info: 'آیکن اطلاعات', s_direct: 'دانلود ویس و عکس در دایرکت',
     s_place: 'تایم‌زون و مکان', s_placeHint: 'چیزی که سایت اینستاگرام می‌بیند', p_off: 'واقعی', p_ip: 'از روی IP', p_manual: 'دستی',
-    s_zone: 'تایم‌زون', s_spot: 'مکان', s_spotHint: 'عرض و طول جغرافیایی. خالی یعنی مکان واقعی', badZone: 'این تایم‌زون شناخته نشد. از فهرست انتخاب کنید.', badSpot: 'مکان را مثل \u206652.52, 13.405\u2069 بنویسید.',
+    s_zone: 'تایم‌زون', s_spot: 'مکان', s_spotHint: 'عرض و طول جغرافیایی. خالی یعنی مکان واقعی', s_country: 'کشور', noCountry: 'تایم‌زون واقعی', save: 'ذخیره', cancel: 'لغو', unsaved: 'تغییرات هنوز ذخیره نشده‌اند.', canceled: 'تغییرات لغو شد.', badSpot: 'مکان را مثل \u206652.52, 13.405\u2069 بنویسید.',
     ipNote: 'این سرویس‌ها آی‌پی شما را می‌بینند. IP شما عوض نمی‌شود.', ipDiffer: 'سرویس‌ها هم‌نظر نیستند. جواب درست را انتخاب کنید.', ipPick: 'از این به بعد، جواب سرویسی که انتخاب کنید استفاده می‌شود.',
     ipRoutes: 'سرویس‌ها IP یکسانی ندیدند. شاید VPN همهٔ اتصال‌ها را پوشش نمی‌دهد یا IPv6 روشن است.', ipNone: 'جواب نداد', ipCheck: 'بررسی دوبارهٔ IP', ipWait: 'در حال بررسی IP…', ipFail: 'مکان از روی IP پیدا نشد. اینترنت یا VPN را بررسی کنید.', refresh: 'ذخیره شد. صفحهٔ اینستاگرام را تازه کنید.',
     dmVoice: 'دانلود ویس', dmPhoto: 'دانلود عکس', dmVideo: 'دانلود ویدیو', dmMany: 'دانلود فایل‌های این پیام', dmBroken: 'دانلود در دایرکت آماده نشد (دلیل)', cover: 'دانلود کاور', sound: 'دانلود صدا (MP3)', notMp3: 'به MP3 تبدیل نشد؛ فایل اصلی ذخیره شد.',
@@ -53,7 +54,7 @@ SD.TEXT = {
     s_ask: 'Choose photos in multi-item posts', s_buttons: 'Download buttons on posts',
     s_follow: 'Show follow-back status', s_mentions: 'Show story mentions', s_info: 'Info icon', s_direct: 'Downloads in Direct',
     s_place: 'Time zone and location', s_placeHint: 'What the Instagram site sees', p_off: 'Real', p_ip: 'From my IP', p_manual: 'Manual',
-    s_zone: 'Time zone', s_spot: 'Location', s_spotHint: 'Latitude and longitude, like 52.52, 13.405. Empty means your real location', badZone: 'Unknown time zone. Choose one from the list.', badSpot: 'Write the location like 52.52, 13.405.',
+    s_zone: 'Time zone', s_spot: 'Location', s_spotHint: 'Latitude and longitude, like 52.52, 13.405. Empty means your real location', s_country: 'Country', noCountry: 'Real time zone', save: 'Save', cancel: 'Cancel', unsaved: "Changes aren't saved yet.", canceled: 'Changes discarded.', badSpot: 'Write the location like 52.52, 13.405.',
     ipNote: "These services see your IP address. Your IP itself doesn't change.", ipDiffer: 'The services disagree. Choose the right answer.', ipPick: 'From now on, the service you choose is used.',
     ipRoutes: "The services didn't all see the same IP. Your VPN may not cover every connection, or IPv6 may be on.", ipNone: 'No answer', ipCheck: 'Check IP again', ipWait: 'Checking IP…', ipFail: "Couldn't find a location for this IP. Check your connection or VPN.", refresh: 'Saved. Refresh the Instagram page.',
     dmVoice: 'Download voice message', dmPhoto: 'Download photo', dmVideo: 'Download video', dmMany: 'Download files in this message', dmBroken: "Downloads in Direct aren't ready (why?)", cover: 'Download cover', sound: 'Download audio (MP3)', notMp3: "Couldn't convert to MP3; the original file was saved.",
