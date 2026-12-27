@@ -3,6 +3,10 @@ h1 { font-size: 20px; margin: 0 0 12px; color: #f2b632; direction: ltr; text-ali
 label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #33443f; }
 small { display: block; color: #a9b8b1; font-size: 12px; }
 input[type=text], input[type=number], select { width: 120px; box-sizing: border-box; font: inherit; color: inherit; background: #24332f; border: 1px solid #4b6059; border-radius: 8px; padding: 4px 8px; }
+input[name=placeZone], input[name=placeSpot] { width: 160px; }
+.note { margin: 0; padding: 4px 0 8px; color: #a9b8b1; font-size: 12px; }
+.note b { display: block; color: #f3f6f1; font-weight: 500; }
+#msg.bad { color: #ff9d8a; }
 input[type=checkbox] { width: 20px; height: 20px; accent-color: #f2b632; flex: none; }
 button { font: inherit; width: 100%; margin-top: 12px; padding: 8px; color: inherit; background: #24332f; border: 0; border-radius: 9px; cursor: pointer; }
 button:hover { background: #30433d; }

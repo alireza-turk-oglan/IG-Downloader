@@ -9,7 +9,10 @@ SD.DEFAULTS = {
   follow: true,        // وضعیت فالو بک در پروفایل
   mentions: true,      // منشن‌های استوری
   info: true,          // آیکن اطلاعات پست، استوری و پیج
-  direct: true         // دانلود ویس و عکس در دایرکت
+  direct: true,        // دانلود ویس و عکس در دایرکت
+  place: 'off',        // تایم‌زون و مکانی که اینستاگرام می‌بیند: off | ip | manual
+  placeZone: '',       // حالت دستی، مثل Europe/Berlin
+  placeSpot: ''        // حالت دستی، مثل 52.52, 13.405
 };
 
 SD.TEXT = {
@@ -27,6 +30,9 @@ SD.TEXT = {
     s_lang: 'زبان', s_folder: 'پوشه داخل Downloads',
     s_ask: 'انتخاب عکس‌ها در پست چندتایی', s_buttons: 'دکمهٔ دانلود روی پست‌ها',
     s_follow: 'نمایش وضعیت فالو بک', s_mentions: 'نمایش منشن‌های استوری', s_info: 'آیکن اطلاعات', s_direct: 'دانلود ویس و عکس در دایرکت',
+    s_place: 'تایم‌زون و مکان', s_placeHint: 'چیزی که سایت اینستاگرام می‌بیند', p_off: 'واقعی', p_ip: 'از روی IP', p_manual: 'دستی',
+    s_zone: 'تایم‌زون', s_spot: 'مکان', s_spotHint: 'عرض و طول جغرافیایی. خالی یعنی مکان واقعی', badZone: 'این تایم‌زون شناخته نشد. از فهرست انتخاب کنید.', badSpot: 'مکان را مثل \u206652.52, 13.405\u2069 بنویسید.',
+    ipNote: 'سایت get.geojs.io آی‌پی شما را می‌بیند. IP عوض نمی‌شود.', ipCheck: 'بررسی دوبارهٔ IP', ipWait: 'در حال بررسی IP…', ipFail: 'مکان از روی IP پیدا نشد. اینترنت یا VPN را بررسی کنید.', refresh: 'ذخیره شد. صفحهٔ اینستاگرام را تازه کنید.',
     dmVoice: 'دانلود ویس', dmPhoto: 'دانلود عکس', dmVideo: 'دانلود ویدیو', dmMany: 'دانلود فایل‌های این پیام', dmBroken: 'دانلود در دایرکت آماده نشد (دلیل)', cover: 'دانلود کاور', sound: 'دانلود صدا (MP3)', notMp3: 'به MP3 تبدیل نشد؛ فایل اصلی ذخیره شد.',
     info: 'اطلاعات', infoPost: 'اطلاعات پست', infoReel: 'اطلاعات ریل', infoStory: 'اطلاعات استوری', infoPage: 'اطلاعات پیج', copy: 'کپی', copyAll: 'کپی همه', copyRaw: 'کپی دادهٔ خام (JSON)', copied: 'کپی شد', copyFailed: 'کپی نشد. متن را انتخاب کنید و Ctrl+C بزنید.', partial: 'اینستاگرام جزئیات کامل را نداد؛ این‌ها از دادهٔ خود صفحه است.', s_saved: 'ذخیره شد'
   },
@@ -44,6 +50,9 @@ SD.TEXT = {
     s_lang: 'Language', s_folder: 'Folder inside Downloads',
     s_ask: 'Choose photos in multi-item posts', s_buttons: 'Download buttons on posts',
     s_follow: 'Show follow-back status', s_mentions: 'Show story mentions', s_info: 'Info icon', s_direct: 'Downloads in Direct',
+    s_place: 'Time zone and location', s_placeHint: 'What the Instagram site sees', p_off: 'Real', p_ip: 'From my IP', p_manual: 'Manual',
+    s_zone: 'Time zone', s_spot: 'Location', s_spotHint: 'Latitude and longitude, like 52.52, 13.405. Empty means your real location', badZone: 'Unknown time zone. Choose one from the list.', badSpot: 'Write the location like 52.52, 13.405.',
+    ipNote: "get.geojs.io sees your IP address. Your IP itself doesn't change.", ipCheck: 'Check IP again', ipWait: 'Checking IP…', ipFail: "Couldn't find a location for this IP. Check your connection or VPN.", refresh: 'Saved. Refresh the Instagram page.',
     dmVoice: 'Download voice message', dmPhoto: 'Download photo', dmVideo: 'Download video', dmMany: 'Download files in this message', dmBroken: "Downloads in Direct aren't ready (why?)", cover: 'Download cover', sound: 'Download audio (MP3)', notMp3: "Couldn't convert to MP3; the original file was saved.",
     info: 'Info', infoPost: 'Post info', infoReel: 'Reel info', infoStory: 'Story info', infoPage: 'Page info', copy: 'Copy', copyAll: 'Copy all', copyRaw: 'Copy raw data (JSON)', copied: 'Copied', copyFailed: "Couldn't copy. Select the text and press Ctrl+C.", partial: "Instagram didn't return full details; these come from the page's own data.", s_saved: 'Saved'
   }
@@ -53,6 +62,19 @@ SD.cfg = { ...SD.DEFAULTS };
 SD.t = (key, ...args) => {
   const v = (SD.TEXT[SD.cfg.lang] || SD.TEXT.fa)[key];
   return typeof v === 'function' ? v(...args) : v;
+};
+// «52.52, 13.405» ← { lat, lon }؛ نامعتبر: null
+SD.readSpot = text => {
+  const m = String(text).match(/^\s*(-?\d+(?:\.\d+)?)\s*[,،\s]\s*(-?\d+(?:\.\d+)?)\s*$/), lat = m && Number(m[1]), lon = m && Number(m[2]);
+  return m && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+};
+SD.isZone = zone => { try { new Intl.DateTimeFormat('en', { timeZone: zone }); return !!zone; } catch { return false; } };
+// چیزی که باید به سایت نشان داده شود؛ null یعنی مقدار واقعی
+SD.placeOf = (cfg, ip) => {
+  if (cfg.place === 'ip') return ip ? { zone: ip.zone, lat: ip.lat, lon: ip.lon, accuracy: ip.accuracy } : null;
+  if (cfg.place !== 'manual') return null;
+  const spot = SD.readSpot(cfg.placeSpot), zone = SD.isZone(cfg.placeZone) ? cfg.placeZone : '';
+  return zone || spot ? { zone, ...spot } : null;
 };
 SD.loadCfg = async () => {
   const { cfg } = await chrome.storage.local.get('cfg');

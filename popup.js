@@ -3,6 +3,35 @@
   const form = document.getElementById('f'), msg = document.getElementById('msg');
   const FIELDS = [['lang', 's_lang'], ['folder', 's_folder'], ['askCarousel', 's_ask'], ['buttons', 's_buttons'], ['follow', 's_follow'], ['mentions', 's_mentions'], ['info', 's_info'], ['direct', 's_direct']];
 
+  let ipPlace = (await chrome.storage.local.get('ipPlace')).ipPlace, ipState = '';
+  document.getElementById('zones').append(...Intl.supportedValuesOf('timeZone').map(z => new Option('', z)));
+  const make = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const say = (key, bad) => { msg.textContent = SD.t(key); msg.className = bad ? 'bad' : ''; };
+
+  function placeRows() {
+    const line = (key, hint, input) => make('label', {}, make('span', { textContent: SD.t(key) }, ...(hint ? [make('small', { textContent: SD.t(hint) })] : [])), input);
+    const mode = make('select', { name: 'place' }, ...['off', 'ip', 'manual'].map(v => new Option(SD.t('p_' + v), v)));
+    mode.value = SD.cfg.place;
+    const rows = [line('s_place', 's_placeHint', mode)];
+    if (SD.cfg.place === 'manual') {
+      const zone = make('input', { name: 'placeZone', type: 'text', dir: 'ltr', value: SD.cfg.placeZone, placeholder: 'Europe/Berlin' });
+      zone.setAttribute('list', 'zones');
+      rows.push(line('s_zone', '', zone), line('s_spot', 's_spotHint', make('input', { name: 'placeSpot', type: 'text', dir: 'ltr', value: SD.cfg.placeSpot, placeholder: '52.52, 13.405' })));
+    }
+    if (SD.cfg.place === 'ip') {
+      const found = ipState ? SD.t(ipState) : ipPlace ? [ipPlace.label, ipPlace.zone].filter(Boolean).join(' - ') : '';
+      rows.push(make('p', { className: 'note' }, ...(found ? [make('b', { textContent: found, dir: 'auto' })] : []), SD.t('ipNote')),
+        make('button', { type: 'button', textContent: SD.t('ipCheck'), disabled: ipState === 'ipWait', onclick: checkIp }));
+    }
+    return rows;
+  }
+  async function checkIp() {
+    ipState = 'ipWait'; msg.textContent = ''; render();
+    const r = await chrome.runtime.sendMessage({ type: 'place', force: true }).catch(() => null);
+    if (r?.place) { ipPlace = r.place; ipState = ''; say('refresh'); } else ipState = 'ipFail';
+    render();
+  }
+
   function render() {
     document.documentElement.lang = SD.cfg.lang;
     document.documentElement.dir = SD.cfg.lang === 'fa' ? 'rtl' : 'ltr';
@@ -22,15 +51,18 @@
       input.name = key;
       label.append(span, input);
       return label;
-    }));
+    }), ...placeRows());
   }
 
   form.addEventListener('change', async e => {
     const { name, type, checked, value } = e.target;
+    if (name === 'placeZone' && value.trim() && !SD.isZone(value.trim())) return say('badZone', true);
+    if (name === 'placeSpot' && value.trim() && !SD.readSpot(value)) return say('badSpot', true);
     SD.cfg[name] = type === 'checkbox' ? checked : type === 'number' ? Math.max(0, Math.floor(Number(value) || 0)) : value.trim();
     await chrome.storage.local.set({ cfg: SD.cfg });
-    if (name === 'lang' || type === 'number') render();
-    msg.textContent = SD.t('s_saved');
+    if (name === 'lang' || name === 'place' || type === 'number') render();
+    if (name === 'place' && value === 'ip') return checkIp();
+    say(name.startsWith('place') ? 'refresh' : 's_saved');
   });
   form.addEventListener('submit', e => e.preventDefault());
   render();

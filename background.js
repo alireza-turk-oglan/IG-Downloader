@@ -57,6 +57,29 @@ async function download(msg) {
   return { original: !!msg.mp3, why };
 }
 
+// ───── تایم‌زون و مکان از روی IP ─────
+// فقط وقتی کاربر حالت «از روی IP» را انتخاب کرده باشد، و حداکثر هر 5 دقیقه یک بار مگر خودش بخواهد. خود IP ذخیره نمی‌شود.
+let looking = null;
+async function lookup(force) {
+  if ((await SD.loadCfg()).place !== 'ip') return null;
+  const { ipPlace } = await chrome.storage.local.get('ipPlace');
+  if (!force && ipPlace && Math.abs(Date.now() - ipPlace.at) < 5 * 60e3) return ipPlace;
+  return looking ||= (async () => {
+    const res = await fetch('https://get.geojs.io/v1/ip/geo.json', { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error('geojs ' + res.status);
+    const d = await res.json(), spot = SD.readSpot(`${d.latitude}, ${d.longitude}`), zone = String(d.timezone || '');
+    if (!SD.isZone(zone)) throw new Error('no time zone');
+    const found = { zone, ...spot, accuracy: Math.max(1, Number(d.accuracy) || 5) * 1000, label: [d.city, d.country].filter(x => typeof x === 'string' && x).join(', '), at: Date.now() };
+    await chrome.storage.local.set({ ipPlace: found });
+    return found;
+  })().finally(() => { looking = null; });
+}
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg?.type !== 'place' || sender.id !== chrome.runtime.id) return;
+  lookup(msg.force === true).then(place => reply({ place }), e => reply({ error: String(e?.message || e) }));
+  return true;
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type !== 'download' || sender.id !== chrome.runtime.id) return;
   download(msg).then(r => reply({ ok: true, ...r }), e => reply({ ok: false, error: String(e?.message || e) }));
