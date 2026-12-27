@@ -59,24 +59,55 @@ async function download(msg) {
 
 // ───── تایم‌زون و مکان از روی IP ─────
 // فقط وقتی کاربر حالت «از روی IP» را انتخاب کرده باشد، و حداکثر هر 5 دقیقه یک بار مگر خودش بخواهد. خود IP ذخیره نمی‌شود.
+// مکان IP حدسی است و سرویس‌ها گاهی با هم اختلاف دارند؛ از چندتا پرسیده می‌شود و کاربر می‌تواند یکی را انتخاب کند.
+const country = code => { try { return new Intl.DisplayNames('en', { type: 'region' }).of(code); } catch { return code; } };
+const SERVICES = {
+  'ipinfo.io': ['https://ipinfo.io/json', d => ({ zone: d.timezone, spot: d.loc, place: [d.city, d.country && country(d.country)] })],
+  'ipwho.is': ['https://ipwho.is/', d => ({ zone: d.success !== false && d.timezone?.id, spot: `${d.latitude}, ${d.longitude}`, place: [d.city, d.country] })],
+  'ipapi.co': ['https://ipapi.co/json/', d => ({ zone: !d.error && d.timezone, spot: `${d.latitude}, ${d.longitude}`, place: [d.city, d.country_name] })],
+  'geojs.io': ['https://get.geojs.io/v1/ip/geo.json', d => ({ zone: d.timezone, spot: `${d.latitude}, ${d.longitude}`, place: [d.city, d.country], km: d.accuracy })]
+};
+async function ask(source) {
+  const [url, read] = SERVICES[source];
+  try {
+    const res = await fetch(url, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(String(res.status));
+    const d = await res.json(), { zone, spot, place, km } = read(d);
+    if (typeof zone !== 'string' || !SD.isZone(zone)) throw new Error('no time zone');
+    return { source, zone, ...SD.readSpot(spot), accuracy: Math.max(1, Number(km) || 20) * 1000, label: place.filter(x => typeof x === 'string' && x).join(', '), ip: typeof d.ip === 'string' ? d.ip : '' };
+  } catch (e) { return { source, error: String(e?.message || e) }; }
+}
+// تایم‌زونی که بیشتر سرویس‌ها گفته‌اند؛ اگر مساوی بود، اولین سرویس فهرست
+function common(list) {
+  const votes = zone => list.filter(a => a.zone === zone).length;
+  return list.reduce((best, a) => !best || votes(a.zone) > votes(best.zone) ? a : best, null);
+}
 let looking = null;
 async function lookup(force) {
-  if ((await SD.loadCfg()).place !== 'ip') return null;
+  const cfg = await SD.loadCfg();
+  if (cfg.place !== 'ip') return {};
   const { ipPlace } = await chrome.storage.local.get('ipPlace');
-  if (!force && ipPlace && Math.abs(Date.now() - ipPlace.at) < 5 * 60e3) return ipPlace;
-  return looking ||= (async () => {
-    const res = await fetch('https://get.geojs.io/v1/ip/geo.json', { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(10000) });
-    if (!res.ok) throw new Error('geojs ' + res.status);
-    const d = await res.json(), spot = SD.readSpot(`${d.latitude}, ${d.longitude}`), zone = String(d.timezone || '');
-    if (!SD.isZone(zone)) throw new Error('no time zone');
-    const found = { zone, ...spot, accuracy: Math.max(1, Number(d.accuracy) || 5) * 1000, label: [d.city, d.country].filter(x => typeof x === 'string' && x).join(', '), at: Date.now() };
-    await chrome.storage.local.set({ ipPlace: found });
-    return found;
+  if (!force && ipPlace && Math.abs(Date.now() - ipPlace.at) < 5 * 60e3) return { place: ipPlace };
+  if (looking) return looking;
+  return looking = (async () => {
+    const chosen = SERVICES[cfg.placeSource] ? cfg.placeSource : '';
+    let answers = [];
+    // اگر کاربر سرویسی را انتخاب کرده باشد، بررسی‌های خودکار فقط از همان می‌پرسند.
+    if (chosen && !force) answers = [await ask(chosen)];
+    if (!answers.some(a => a.zone)) answers = await Promise.all(Object.keys(SERVICES).map(ask));
+    const good = answers.filter(a => a.zone);
+    if (!good.length) return { answers, error: 'no answer' };
+    const keep = ({ ip, ...a }) => a, best = good.find(a => a.source === chosen) || common(good);
+    // جواب‌های دیگر فقط تا وقتی معتبرند که جواب همین سرویس عوض نشده باشد (یعنی احتمالاً IP همان است).
+    const old = ipPlace?.answers || [], same = old.some(a => a.source === best.source && a.zone === best.zone && a.label === best.label);
+    const place = { ...keep(best), at: Date.now(), answers: answers.length > 1 ? answers.map(keep) : same ? old : [keep(best)] };
+    await chrome.storage.local.set({ ipPlace: place });
+    return { place, answers };
   })().finally(() => { looking = null; });
 }
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type !== 'place' || sender.id !== chrome.runtime.id) return;
-  lookup(msg.force === true).then(place => reply({ place }), e => reply({ error: String(e?.message || e) }));
+  lookup(msg.force === true).then(reply, e => reply({ error: String(e?.message || e) }));
   return true;
 });
 
