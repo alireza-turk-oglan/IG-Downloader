@@ -700,7 +700,8 @@
     }
     document.querySelectorAll('.sdg-dm').forEach(b => { if (!live.has(b)) b.remove(); });
     // اگر اینستاگرام ساختارش را عوض کرده باشد، بعد از 10 ثانیه دلیلش نشان داده می‌شود (بدون متن پیام‌ها).
-    const s = answer.stats, bad = !s.messages || s.missing.length > 0;
+    // صفحهٔ بدون پیام (نوشتن نوت یا گفتگوی خالی) خطا نیست؛ چیزی برای دانلود ندارد.
+    const s = answer.stats, bad = s.bubbles > 0 && (!s.messages || s.missing.length > 0);
     dmSince = bad ? dmSince || Date.now() : 0;
     const had = !!dmTrouble;
     dmTrouble = null;
