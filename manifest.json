@@ -3,7 +3,7 @@
   "name": "IG Downloader",
   "short_name": "IG Downloader",
   "description": "دانلود پست، ریلز و استوری، نمایش وضعیت فالو بک و منشن‌های استوری",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/16.png",
@@ -46,7 +46,6 @@
       ],
       "js": [
         "place.js",
-        "trace.js",
         "place-search.js"
       ],
       "run_at": "document_start",
