@@ -50,6 +50,17 @@
     }
     return out;
   }
+  // متنی که خود کاربر در کادر جستجوی مکان نوشته؛ بدون آن معلوم نمی‌شود پیشنهادها از متن آمده‌اند یا از حدس سرور.
+  function typedIn(o, depth = 0) {
+    if (!o || typeof o !== 'object' || depth > 6) return '';
+    for (const [k, v] of Object.entries(o)) {
+      if (typeof v === 'string' && /^(search_?)?(query|text|term)$|^search$|^q$/i.test(k) && v) return v.slice(0, 40);
+      let x = v; if (typeof v === 'string' && /^\s*[[{]/.test(v)) { try { x = JSON.parse(v); } catch { continue; } }
+      const hit = typeof x === 'object' && typedIn(x, depth + 1);
+      if (hit) return hit;
+    }
+    return '';
+  }
   const pairs = x => Object.fromEntries([...x].filter(([, v]) => typeof v === 'string'));
   function bodyOf(b) {
     try {
@@ -65,9 +76,11 @@
     const b = bodyOf(body), query = pairs(u.searchParams);
     const name = String(b.fb_api_req_friendly_name || query.fb_api_req_friendly_name || headers['x-fb-friendly-name'] || '').slice(0, 80);
     const fields = pick({ query, b, headers }, {}), place = PLACE.test(u.pathname) || PLACE.test(name);
-    const coords = Object.keys(fields).some(k => LAT.test(k));
+    // 0,0 یعنی سایت مکانی نداشته است
+    const coords = Object.keys(fields).some(k => LAT.test(k) && fields[k] !== 0) || Object.keys(fields).some(k => LON.test(k) && fields[k] !== 0);
+    const typed = /LocationSearch|location_search/.test(name + u.pathname) ? typedIn({ query, b }) : '';
     if (!place && !Object.keys(fields).length) return null;
-    const r = { where: u.hostname.replace(/^www\./, '') + u.pathname.replace(/\d{5,}/g, 'N').slice(0, 100), name, fields, via };
+    const r = { where: u.hostname.replace(/^www\./, '') + u.pathname.replace(/\d{5,}/g, 'N').slice(0, 100), name, fields, via, ...(typed ? { typed } : {}) };
     note('sent', r);
     return place || coords ? { ...r, coords } : null;
   }
@@ -82,7 +95,7 @@
   function answered(req, text) {
     let list = [];
     for (const part of [text.replace(/^for \(;;\);/, ''), ...text.split('\n')]) { try { list = places(JSON.parse(part)); } catch { /* تکهٔ ناقص */ } if (list.length) break; }
-    note('answer', { where: req.where, name: req.name, coords: req.coords, places: [...new Set(list)] });
+    note('answer', { where: req.where, name: req.name, coords: req.coords, typed: req.typed, places: [...new Set(list)] });
   }
   const lower = h => { try { return Object.fromEntries([...new Headers(h || {})]); } catch { return {}; } };
 

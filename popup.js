@@ -64,12 +64,13 @@
   let report = '';
   function traceText({ state: s, log }) {
     const t = SD.t, at = p => `\u2066${p.lat}, ${p.lon}\u2069`, ltr = x => `\u2066${x}\u2069`;
+    const typed = x => x.typed ? ` - ${t('tr_typed')}: \u2068${x.typed}\u2069` : '';
     const what = x => {
       if (x.type === 'geo-ask') return t('tr_ask');
       if (x.type === 'geo-got') return `${t(x.fake ? 'tr_fake' : 'tr_real')}: ${at(x)}`;
       if (x.type === 'geo-error') return `${t('tr_error')} (${x.code})`;
-      if (x.type === 'sent') return `${t('tr_sent')}: ${ltr([x.where, x.name, Object.entries(x.fields).map(([k, v]) => `${k}=${v}`).join(' ')].filter(Boolean).join(' | '))}`;
-      if (x.type === 'answer') return `${t('tr_answer')} (${t(x.coords ? 'tr_with' : 'tr_without')}): ${ltr(x.places.join('; ') || '-')}`;
+      if (x.type === 'sent') return `${t('tr_sent')}: ${ltr([x.where, x.name, Object.entries(x.fields).map(([k, v]) => `${k}=${v}`).join(' ')].filter(Boolean).join(' | '))}${typed(x)}`;
+      if (x.type === 'answer') return `${t('tr_answer')} (${t(x.coords ? 'tr_with' : 'tr_without')}${typed(x)}): ${ltr(x.places.join('; ') || '-')}`;
       if (x.type === 'file') return `${t('tr_file')} ${ltr(x.kind)}: ${x.gps ? `${t('tr_gps')} ${at(x.gps)}` : t('tr_noGps')}`;
       return ltr(x.type);
     };
