@@ -53,8 +53,39 @@
       rows.push(make('p', { className: 'note', textContent: [good.length > 1 && SD.t('ipPick'), SD.t('ipNote')].filter(Boolean).join(' ') }),
         make('button', { type: 'button', textContent: SD.t('ipCheck'), disabled: ipState === 'ipWait', onclick: checkIp }));
     }
+    const trace = make('input', { type: 'checkbox', name: 'trace', checked: SD.cfg.trace });
+    rows.push(line('s_trace', 's_traceHint', trace));
+    if (saved.trace) rows.push(make('button', { type: 'button', textContent: SD.t('tr_show'), onclick: showTrace }));
+    if (report) rows.push(make('pre', { textContent: report, dir: SD.cfg.lang === 'fa' ? 'rtl' : 'ltr' }), make('button', { type: 'button', textContent: SD.t('tr_copy'), onclick: () => navigator.clipboard.writeText(report).then(() => say('copied'), () => say('copyFailed', true)) }));
     return rows;
   }
+
+  // ───── گزارش ردیابی مکان ─────
+  let report = '';
+  function traceText({ state: s, log }) {
+    const t = SD.t, at = p => `\u2066${p.lat}, ${p.lon}\u2069`, ltr = x => `\u2066${x}\u2069`;
+    const what = x => {
+      if (x.type === 'geo-ask') return t('tr_ask');
+      if (x.type === 'geo-got') return `${t(x.fake ? 'tr_fake' : 'tr_real')}: ${at(x)}`;
+      if (x.type === 'geo-error') return `${t('tr_error')} (${x.code})`;
+      if (x.type === 'sent') return `${t('tr_sent')}: ${ltr([x.where, x.name, Object.entries(x.fields).map(([k, v]) => `${k}=${v}`).join(' ')].filter(Boolean).join(' | '))}`;
+      if (x.type === 'answer') return `${t('tr_answer')} (${t(x.coords ? 'tr_with' : 'tr_without')}): ${ltr(x.places.join('; ') || '-')}`;
+      if (x.type === 'file') return `${t('tr_file')} ${ltr(x.kind)}: ${x.gps ? `${t('tr_gps')} ${at(x.gps)}` : t('tr_noGps')}`;
+      return ltr(x.type);
+    };
+    return [`IG Downloader ${chrome.runtime.getManifest().version} - ${SD.t('p_' + saved.place)}`,
+      `${t('tr_zone')}: ${ltr(s.zone)}`, `${t('tr_spot')}: ${s.spot ? at(s.spot) : t('tr_noSpot')}`, `${t('tr_perm')}: ${ltr(s.permission || '?')}`,
+      ...(s.countries.length ? [`${t('tr_country')}: ${ltr(s.countries.join(', '))}`] : []), '',
+      ...(log.length ? log.map(x => `${ltr(x.at + 's')} ${what(x)}${x.frame ? ' [iframe]' : ''}${x.times > 1 ? ` ×${x.times}` : ''}`) : [t('tr_empty')])].join('\n');
+  }
+  async function showTrace() {
+    const tabs = await chrome.tabs.query({ url: 'https://www.instagram.com/*' });
+    const got = (await Promise.all(tabs.map(x => chrome.tabs.sendMessage(x.id, { type: 'trace' }, { frameId: 0 }).catch(() => null)))).filter(Boolean);
+    report = got.map(traceText).join('\n\n──────\n\n');
+    render();
+    if (report) msg.textContent = ''; else say('tr_none', true);
+  }
+
   let checking = 0;
   async function checkIp() {
     const my = ++checking;
@@ -78,10 +109,11 @@
   }
   async function save() {
     if (SD.cfg.place === 'manual' && SD.cfg.placeSpot && !SD.readSpot(SD.cfg.placeSpot)) { say('badSpot', true); form.elements.placeSpot.focus(); return; }
-    const place = ipPlace !== savedPlace || Object.keys(SD.cfg).some(k => k.startsWith('place') && SD.cfg[k] !== saved[k]);
+    const place = ipPlace !== savedPlace || Object.keys(SD.cfg).some(k => (k.startsWith('place') || k === 'trace') && SD.cfg[k] !== saved[k]);
     await chrome.storage.local.set({ cfg: SD.cfg, ...(ipPlace && ipPlace !== savedPlace ? { ipPlace } : {}) });
     saved = { ...SD.cfg }; savedPlace = ipPlace;
-    status(); say(place ? 'refresh' : 's_saved');
+    if (!saved.trace) report = '';
+    render(); status(); say(place ? 'refresh' : 's_saved');
   }
   function cancel() {
     checking++;
